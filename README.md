@@ -28,7 +28,7 @@ The harness validates the result against the schema it installed for this callba
 
 - [Protocol](docs/protocol.md): messages, validation, requests, notifications, identity and consent, and the HTTP and stdio bindings.
 - [Events](docs/events.md): the 43 standard events and their parameters.
-- [Schema](docs/schema.md): the Draft-07 JSON Schema for every message.
+- [Schema](docs/schema.json): the Draft-07 JSON Schema for every message.
 
 ## SDKs
 

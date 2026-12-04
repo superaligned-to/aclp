@@ -1,6 +1,6 @@
 # Standard events
 
-This catalog defines 43 emission boundaries. Parameter structure is normative in [the schema](schema.md); [the protocol](protocol.md) defines delivery and semantic obligations. Profiles group related events. An integration enables only the events and waiting behavior its adapter can faithfully implement. Even the core group does not require every native harness to expose every event.
+This catalog defines 43 emission boundaries. Parameter structure is normative in [the schema](schema.json); [the protocol](protocol.md) defines delivery and semantic obligations. Profiles group related events. An integration enables only the events and waiting behavior its adapter can faithfully implement. Even the core group does not require every native harness to expose every event.
 
 Session scope requires sessionId and permits optional runId and agentId. Optional-session scope permits all three, but runId or agentId requires sessionId. Client scope carries no session fields. The required and optional field columns below exclude those shared scope fields. Types name schema definitions; each parameter definition is available under the schema's definitions object.
 

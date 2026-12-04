@@ -11,7 +11,7 @@ The uppercase requirement words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY use t
 
 ## Integration binding
 
-[The JSON-RPC schema](schema.md) is authoritative for message structure. This document adds delivery and semantic requirements that JSON Schema cannot express. [The standard event catalog](events.md) defines emission boundaries and names each parameter definition.
+[The JSON-RPC schema](schema.json) is authoritative for message structure. This document adds delivery and semantic requirements that JSON Schema cannot express. [The standard event catalog](events.md) defines emission boundaries and names each parameter definition.
 
 An integration binds an endpoint to an immutable contract version, a transport binding, supported methods, local waiting policy, request deadlines, a failure policy, result schemas and permitted result effects. It MUST supply a result schema for each enabled request method. The base success envelope permits any JSON result; the integration's result schema is its application contract.
 
@@ -157,7 +157,7 @@ A client MAY send its `ClientInfo` on every call as an `ACLP-Client` header of p
 
 ### Discovery and authentication
 
-A client given only a server URL discovers the endpoint with `GET /.well-known/aclp` at that URL's origin. The response is a JSON `DiscoveryDocument` from [the JSON-RPC schema](schema.md). Discovery requires no credentials and MUST NOT return secrets.
+A client given only a server URL discovers the endpoint with `GET /.well-known/aclp` at that URL's origin. The response is a JSON `DiscoveryDocument` from [the JSON-RPC schema](schema.json). Discovery requires no credentials and MUST NOT return secrets.
 
 | Member | Meaning |
 | --- | --- |
