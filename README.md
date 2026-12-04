@@ -4,7 +4,7 @@ ACLP lets an agent harness report lifecycle events (input, model calls, tool cal
 
 ## Example
 
-The harness asks a server for context before it sends user input to the model:
+In this HTTP exchange, the integration defines `context` as a list of strings. The harness asks for context before sending user input to the model (selected headers shown):
 
 ```http
 POST /aclp HTTP/1.1
@@ -22,7 +22,7 @@ Content-Type: application/json
 {"jsonrpc": "2.0", "id": "input-1", "result": {"context": ["Prefer plain functions over classes."]}}
 ```
 
-The harness validates the result against the schema it installed for this callback, then applies it. Without an `id`, the same message is a notification: the server answers `202 Accepted` and the harness does not wait.
+The harness validates the result against the schema it installed for this callback, then applies it. Without an `id`, the invocation is a notification. The harness continues without waiting for the callback. An empty HTTP `202 Accepted` confirms admission only.
 
 ## Specification
 

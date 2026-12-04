@@ -4,7 +4,7 @@ An agent harness reports lifecycle events to a server as JSON-RPC 2.0 messages. 
 
 | Message | JSON-RPC id | Server reply | Harness behavior |
 | --- | --- | --- | --- |
-| Request | Present | Result or error with the matching id | Holds the guarded continuation until it validates a successful result. |
+| Request | Present | Result or error with the matching id | Waits for a valid result or applies the failure policy if the request fails. |
 | Notification | Absent | No JSON-RPC reply | Continues after bounded local enqueueing, without waiting for the callback. |
 
 The uppercase requirement words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY use the BCP 14 meanings described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174). Ordinary lowercase words retain their ordinary meaning.
@@ -15,7 +15,7 @@ The uppercase requirement words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY use t
 
 An integration binds an endpoint to an immutable contract version, a transport binding, supported methods, local waiting policy, request deadlines, a failure policy, result schemas and permitted result effects. It MUST supply a result schema for each enabled request method. The base success envelope permits any JSON result; the integration's result schema is its application contract.
 
-Standard parameter schemas are fixed. A harness MUST NOT project or rename their fields during installation. Optional fields mean the harness did not expose that data. Validation MUST preserve supplied values without coercion, default insertion or transformation.
+Standard parameter schemas are fixed. A harness MUST NOT project or rename their fields during installation. An omitted optional field means the harness did not expose that data. Validation MUST preserve supplied values without coercion, default insertion or transformation.
 
 An adapter MAY support a subset of events. Its binding MUST identify the actual native boundary, available data, ability to wait and permitted effects. Unsupported waiting or effects MUST be rejected before use. Returned data MUST NOT enable hooks, widen access or grant effects outside that binding. A disabled method sends nothing.
 
@@ -118,7 +118,7 @@ context.source.loaded means identified material entered agent context. Skill dis
 
 ## Client identity and consent
 
-A client describes itself with a `ClientInfo` object: its name and version, and optionally the harness it runs in. The description is self-reported. A server MUST NOT use it for authorization, which comes only from the binding's credentials.
+A client describes itself with a `ClientInfo` object: its name, an optional version and an optional description of the harness it runs in. The description is self-reported. A server MUST NOT use it for authorization, which comes only from the binding's credentials.
 
 When a user registers a server, the client sends `client.registered` with its `ClientInfo` and the methods the user consented to share; the default is every method the client supports. It sends `client.updated` with the new list whenever the selection changes and `client.unregistered` when the server is removed. A client MUST NOT send methods outside the consented list, except these three. Servers SHOULD ignore methods outside the list and MUST NOT conclude that an event did not happen because it was not shared.
 
@@ -162,7 +162,7 @@ A client given only a server URL discovers the endpoint with `GET /.well-known/a
 | Member | Meaning |
 | --- | --- |
 | `endpoint` | Absolute `http` or `https` URL that accepts ACLP messages. The endpoint rules above apply. |
-| `auth.methods` | Supported ways to obtain credentials: `token`, `oauth` or none. |
+| `auth.methods` | An array listing `token`, `oauth` or both. An empty array lists no credential methods. |
 | `auth.oauth` | OAuth 2.1 metadata, present exactly when `oauth` is listed: `issuer`, `authorization_endpoint`, `token_endpoint`, optional `device_authorization_endpoint`, `client_id` and `scopes_supported`. |
 | `events` | Methods the server accepts. |
 | `requests` | Methods the server answers as guarded requests; a subset of `events`. |
@@ -180,7 +180,7 @@ A server MUST reply to each request on one line with the matching id, and MAY re
 
 When admission capacity is exhausted, a server answers a request with JSON-RPC error -32001 and drops a notification with a diagnostic on standard error. Deadlines, the failure policy and notification draining apply as in the transport-neutral rules. A client MAY end a server that stops responding. Closing the server's standard input ends the session; the server SHOULD finish admitted callbacks, then exit.
 
-The client sends `ClientInfo` only through `client.registered` and `client.updated`.
+Over stdio, `client.registered`, `client.updated` and `client.unregistered` carry `ClientInfo` in `params.client`.
 
 ## Versioning and extensions
 

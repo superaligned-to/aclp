@@ -41,7 +41,7 @@ Session scope requires sessionId and permits optional runId and agentId. Optiona
 | `task.updated` | task | session | A tracked task snapshot changed while nonterminal. | `task: TaskSnapshot` | None | `TaskUpdatedParams` |
 | `task.finished` | task | session | A tracked task reached a terminal outcome. | `task: TaskRef`, `outcome: Completion` | None | `TaskFinishedParams` |
 | `workspace.changed` | environment | optional-session | The workspace was opened, closed, or updated. | `workspace: WorkspaceRef`, `change: "opened" \| "closed" \| "updated"` | None | `WorkspaceChangedParams` |
-| `resource.changed` | environment | optional-session | An identified resource changed; renamed requires its previous URI. | `resource: ResourceRef`, `change: "created" \| "modified" \| "deleted" \| "renamed"` | `previousUri: URI` | `ResourceChangedParams` |
+| `resource.changed` | environment | optional-session | An identified resource changed; `previousUri` is required for `renamed` and forbidden for other changes. | `resource: ResourceRef`, `change: "created" \| "modified" \| "deleted" \| "renamed"` | `previousUri: Uri` | `ResourceChangedParams` |
 | `configuration.changed` | environment | optional-session | Named nonsecret settings changed; omitted values are not exposed. | `changes: SettingChange[]` | None | `ConfigurationChangedParams` |
 | `model.changed` | environment | optional-session | The selected model configuration changed; individual requests still report actual model identity when known. | `model: ModelRef` | `previousModel: ModelRef` | `ModelChangedParams` |
 | `notification.created` | runtime | optional-session | A runtime notice was created. | `level: "info" \| "warning" \| "error"`, `message: string` | `code: string` | `NotificationCreatedParams` |
@@ -50,7 +50,7 @@ Session scope requires sessionId and permits optional runId and agentId. Optiona
 | `client.updated` | client | client | The user changed the consented methods. | `client: ClientInfo`, `events: string[]` | None | `ClientUpdatedParams` |
 | `client.unregistered` | client | client | The user removed this server; no further events follow. | `client: ClientInfo` | None | `ClientUnregisteredParams` |
 
-Required fields can have additional conditional constraints. Examples include nonempty submitted input, catalog-specific entries, interaction-specific answers and the previous URI on a resource rename. Consult the referenced parameter schema.
+Field requirements can depend on other values in the same event. Examples include nonempty submitted input, catalog-specific entries, interaction-specific answers and the previous URI on a resource rename. Consult the referenced parameter schema.
 
 Completion distinguishes success, failure and cancellation. ToolCompletion adds denial and unknown outcome. RunCompletion adds terminal interruption and applies to both run.finished and parent-owned agent.finished. ModelCompletion carries ModelOutput so tool-call-only model responses remain typed.
 
